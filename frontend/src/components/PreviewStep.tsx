@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Card, Button, Empty, Tabs, Typography, Spin, Tag, Table, Collapse, Space, Badge } from 'antd';
-import { ArrowLeftOutlined, ArrowRightOutlined, CheckCircleOutlined, FileTextOutlined, DatabaseOutlined, ApiOutlined, WarningOutlined, RocketOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, ArrowRightOutlined, CheckCircleOutlined, FileTextOutlined, DatabaseOutlined, ApiOutlined, WarningOutlined, RocketOutlined, TeamOutlined } from '@ant-design/icons';
 import type { PRDDocument } from '../types';
 
 const { Title, Paragraph, Text } = Typography;
@@ -35,6 +35,7 @@ const PreviewStep: React.FC<PreviewStepProps> = ({ prdDocument, onPrev, onNext }
     { key: 'modules', label: '功能模块', icon: <RocketOutlined /> },
     { key: 'pages', label: '页面接口', icon: <ApiOutlined /> },
     { key: 'database', label: '数据库', icon: <DatabaseOutlined /> },
+    { key: 'agent', label: 'Agent 协作', icon: <TeamOutlined /> },
     { key: 'tech', label: '技术选型', icon: <CheckCircleOutlined /> },
     { key: 'priority', label: '开发计划', icon: <RocketOutlined /> },
     { key: 'risks', label: '风险点', icon: <WarningOutlined /> },
@@ -178,6 +179,74 @@ const PreviewStep: React.FC<PreviewStepProps> = ({ prdDocument, onPrev, onNext }
     </div>
   );
 
+  const renderAgentWorkflow = () => {
+    if (!prdDocument.agentWorkflow) {
+      return (
+        <Empty description="未配置 Agent 协作模式" />
+      );
+    }
+
+    const { patternName, executionOrder, roles, handoffRules } = prdDocument.agentWorkflow;
+
+    return (
+      <div className="tab-content">
+        <Card size="small" style={{ marginBottom: 16 }}>
+          <Paragraph>
+            <Text strong>协作模式：</Text>{patternName}
+          </Paragraph>
+          <Paragraph>
+            <Text strong>执行顺序：</Text>{executionOrder === 'sequential' ? '顺序执行' : '并行执行'}
+          </Paragraph>
+        </Card>
+
+        <Title level={4}>角色定义</Title>
+        <Collapse accordion>
+          {roles.map((role, idx) => (
+            <Panel header={`${idx + 1}. ${role.name}`} key={idx}>
+              <Paragraph><Text strong>职责：</Text>{role.description}</Paragraph>
+              <Paragraph><Text strong>输入格式：</Text>{role.inputFormat}</Paragraph>
+              <Paragraph><Text strong>输出格式：</Text>{role.outputFormat}</Paragraph>
+
+              <Title level={5}>可用工具</Title>
+              <Space wrap>
+                {role.allowedTools.map((tool: string, tIdx: number) => (
+                  <Tag key={tIdx} color="blue">{tool}</Tag>
+                ))}
+              </Space>
+
+              {role.constraints && role.constraints.length > 0 && (
+                <>
+                  <Title level={5} style={{ marginTop: 16 }}>约束条件</Title>
+                  <ul>
+                    {role.constraints.map((constraint: string, cIdx: number) => (
+                      <li key={cIdx}>{constraint}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </Panel>
+          ))}
+        </Collapse>
+
+        {handoffRules.length > 0 && (
+          <>
+            <Title level={4} style={{ marginTop: 24 }}>移交规则</Title>
+            <Table
+              dataSource={handoffRules}
+              rowKey={(r, idx) => idx?.toString() || ''}
+              pagination={false}
+              columns={[
+                { title: '从', dataIndex: 'from', key: 'from' },
+                { title: '到', dataIndex: 'to', key: 'to' },
+                { title: '条件', dataIndex: 'condition', key: 'condition' },
+              ]}
+            />
+          </>
+        )}
+      </div>
+    );
+  };
+
   const renderTech = () => (
     <div className="tab-content">
       <Title level={4}>技术栈配置</Title>
@@ -269,6 +338,7 @@ const PreviewStep: React.FC<PreviewStepProps> = ({ prdDocument, onPrev, onNext }
       case 'modules': return renderModules();
       case 'pages': return renderPages();
       case 'database': return renderDatabase();
+      case 'agent': return renderAgentWorkflow();
       case 'tech': return renderTech();
       case 'priority': return renderPriority();
       case 'risks': return renderRisks();

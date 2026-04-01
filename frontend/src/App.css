@@ -138,6 +138,12 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
+/* AgentDesignStep 样式 */
+.agent-design-step {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
 /* 通用按钮布局 */
 .action-buttons {
   display: flex;

@@ -62,10 +62,58 @@ export function prdToMarkdown(prd: PRDDocument): string {
     sections.push(renderDatabaseTable(table, index));
   });
 
-  // 5. 技术选型推荐
-  sections.push('## 5. 技术选型推荐');
+  // Agent 协作规范（新增）
+  if (prd.agentWorkflow) {
+    sections.push('## 5. Agent 协作规范');
+    sections.push('');
+    sections.push(`### 5.1 协作模式`);
+    sections.push('');
+    sections.push(`**模式名称**: ${prd.agentWorkflow.patternName}`);
+    sections.push('');
+    sections.push(`**执行顺序**: ${prd.agentWorkflow.executionOrder === 'sequential' ? '顺序执行' : '并行执行'}`);
+    sections.push('');
+
+    sections.push('### 5.2 角色定义');
+    sections.push('');
+    prd.agentWorkflow.roles.forEach((role, index) => {
+      sections.push(`#### 5.2.${index + 1} ${role.name}`);
+      sections.push('');
+      sections.push(`**职责**: ${role.description}`);
+      sections.push('');
+      sections.push(`**输入格式**: ${role.inputFormat}`);
+      sections.push('');
+      sections.push(`**输出格式**: ${role.outputFormat}`);
+      sections.push('');
+      sections.push('**可用工具**:');
+      role.allowedTools.forEach(tool => {
+        sections.push(`- ${tool}`);
+      });
+      sections.push('');
+      if (role.constraints && role.constraints.length > 0) {
+        sections.push('**约束条件**:');
+        role.constraints.forEach(constraint => {
+          sections.push(`- ${constraint}`);
+        });
+        sections.push('');
+      }
+    });
+
+    if (prd.agentWorkflow.handoffRules.length > 0) {
+      sections.push('### 5.3 移交规则');
+      sections.push('');
+      sections.push('| 从 | 到 | 条件 |');
+      sections.push('| :--- | :--- | :--- |');
+      prd.agentWorkflow.handoffRules.forEach(rule => {
+        sections.push(`| ${rule.from} | ${rule.to} | ${rule.condition} |`);
+      });
+      sections.push('');
+    }
+  }
+
+  // 6. 技术选型推荐
+  sections.push(prd.agentWorkflow ? '## 6. 技术选型推荐' : '## 5. 技术选型推荐');
   sections.push('');
-  sections.push('### 5.1 技术栈');
+  sections.push(prd.agentWorkflow ? '### 6.1 技术栈' : '### 5.1 技术栈');
   sections.push('');
   sections.push(`**前端**: ${prd.techStack.frontend}`);
   sections.push('');
@@ -77,16 +125,16 @@ export function prdToMarkdown(prd: PRDDocument): string {
     sections.push(`**其他**: ${prd.techStack.other.join(', ')}`);
     sections.push('');
   }
-  sections.push('### 5.2 选型理由');
+  sections.push(prd.agentWorkflow ? '### 6.2 选型理由' : '### 5.2 选型理由');
   sections.push('');
   sections.push(prd.techStackReason);
   sections.push('');
 
   // 6. 开发优先级
-  sections.push('## 6. 开发优先级');
+  sections.push(prd.agentWorkflow ? '## 7. 开发优先级' : '## 6. 开发优先级');
   sections.push('');
   prd.priorities.forEach((item, index) => {
-    sections.push(`### 6.${index + 1} ${item.phase}`);
+    sections.push(prd.agentWorkflow ? `### 7.${index + 1} ${item.phase}` : `### 6.${index + 1} ${item.phase}`);
     sections.push('');
     sections.push(`**预计工期**: ${item.duration}`);
     sections.push('');
@@ -99,7 +147,7 @@ export function prdToMarkdown(prd: PRDDocument): string {
   });
 
   // 7. 风险点
-  sections.push('## 7. 风险点与应对方案');
+  sections.push(prd.agentWorkflow ? '## 8. 风险点与应对方案' : '## 7. 风险点与应对方案');
   sections.push('');
   sections.push('| 风险等级 | 风险描述 | 解决方案 |');
   sections.push('| :------: | :------- | :------- |');
@@ -110,21 +158,21 @@ export function prdToMarkdown(prd: PRDDocument): string {
   sections.push('');
 
   // 8. 验收标准
-  sections.push('## 8. 验收标准');
+  sections.push(prd.agentWorkflow ? '## 9. 验收标准' : '## 8. 验收标准');
   sections.push('');
-  sections.push('### 8.1 功能验收');
+  sections.push(prd.agentWorkflow ? '### 9.1 功能验收' : '### 8.1 功能验收');
   sections.push('');
   prd.acceptanceCriteria.functional.forEach(criteria => {
     sections.push(`- [ ] ${criteria}`);
   });
   sections.push('');
-  sections.push('### 8.2 非功能验收');
+  sections.push(prd.agentWorkflow ? '### 9.2 非功能验收' : '### 8.2 非功能验收');
   sections.push('');
   prd.acceptanceCriteria.nonFunctional.forEach(criteria => {
     sections.push(`- [ ] ${criteria}`);
   });
   sections.push('');
-  sections.push('### 8.3 测试场景');
+  sections.push(prd.agentWorkflow ? '### 9.3 测试场景' : '### 8.3 测试场景');
   sections.push('');
   prd.acceptanceCriteria.testScenarios.forEach(scenario => {
     sections.push(`- ${scenario}`);

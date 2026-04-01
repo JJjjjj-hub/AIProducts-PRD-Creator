@@ -50,6 +50,42 @@ export interface PriorityItem {
   duration: string;
 }
 
+// Agent 协作相关类型
+export type AgentTool =
+  | 'read'
+  | 'edit'
+  | 'write'
+  | 'grep'
+  | 'glob'
+  | 'bash'
+  | 'web_search'
+  | 'ask_user';
+
+export interface AgentRole {
+  id: string;
+  name: string;
+  description: string;
+  responsibilities: string[];
+  allowedTools: AgentTool[];
+  inputFormat: string;
+  outputFormat: string;
+  constraints?: string[];
+}
+
+export type AgentPatternType = 'code_review' | 'requirement_analysis' | 'feature_development' | 'custom';
+
+export interface AgentWorkflow {
+  pattern: AgentPatternType;
+  patternName: string;
+  roles: AgentRole[];
+  executionOrder: string;
+  handoffRules: {
+    from: string;
+    to: string;
+    condition: string;
+  }[];
+}
+
 export interface PRDDocument {
   title: string;
   version: string;
@@ -79,6 +115,9 @@ export interface PRDDocument {
   // 4. 技术选型推荐
   techStack: TechStack;
   techStackReason: string;
+
+  // Agent 协作规范（新增）
+  agentWorkflow?: AgentWorkflow;
 
   // 5. 开发优先级
   priorities: PriorityItem[];

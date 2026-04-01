@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { PRDDocument, Platform, TechStack } from '../types/prd';
+import { PRDDocument, Platform, TechStack, AgentWorkflow } from '../types/prd';
 
 let openai: OpenAI | null = null;
 
@@ -11,6 +11,34 @@ function getOpenAIClient(): OpenAI {
     });
   }
   return openai;
+}
+
+function formatAgentWorkflow(workflow: AgentWorkflow | undefined): string {
+  if (!workflow) return '';
+
+  let result = `\n\nAgent 协作模式：${workflow.patternName}\n`;
+  result += `执行顺序：${workflow.executionOrder === 'sequential' ? '顺序执行' : '并行执行'}\n\n`;
+
+  result += '角色定义：\n';
+  workflow.roles.forEach((role, index) => {
+    result += `\n${index + 1}. ${role.name}\n`;
+    result += `   职责：${role.description}\n`;
+    result += `   输入：${role.inputFormat}\n`;
+    result += `   输出：${role.outputFormat}\n`;
+    result += `   工具：${role.allowedTools.join(', ')}\n`;
+    if (role.constraints?.length) {
+      result += `   约束：${role.constraints.join(', ')}\n`;
+    }
+  });
+
+  if (workflow.handoffRules.length > 0) {
+    result += '\n\n移交规则：\n';
+    workflow.handoffRules.forEach((rule) => {
+      result += `- ${rule.from} → ${rule.to}（条件：${rule.condition}）\n`;
+    });
+  }
+
+  return result;
 }
 
 const techStackOptions: Record<string, TechStack> = {
@@ -56,10 +84,12 @@ function getPlatformDescription(platform: Platform): string {
 export async function generatePRD(
   requirement: string,
   techStackKey: string,
-  platform: Platform
+  platform: Platform,
+  agentWorkflow?: AgentWorkflow
 ): Promise<PRDDocument> {
   const techStack = getTechStackConfig(techStackKey);
   const platformDesc = getPlatformDescription(platform);
+  const agentWorkflowDesc = formatAgentWorkflow(agentWorkflow);
 
   const systemPrompt = `你是一个专业的产品经理和技术架构师，擅长将一句话需求转化为详细、可开发、可评审、可维护的产品需求文档（PRD）。
 
@@ -169,6 +199,8 @@ export async function generatePRD(
 - 数据库：${techStack.database}
 - 其他：${techStack.other?.join(', ') || '无'}
 
+${agentWorkflowDesc}
+
 要求：
 1. 内容要具体、可落地开发，避免空泛描述
 2. API 接口要包含完整的请求和响应示例
@@ -176,6 +208,7 @@ export async function generatePRD(
 4. 风险评估要真实、有针对性
 5. 开发优先级要合理、可执行
 6. 如果是微信小程序，需要考虑微信特有的接口和限制
+${agentWorkflow ? '7. 必须包含 agentWorkflow 字段，使用用户定义的协作模式' : ''}
 
 请直接返回 JSON 数据，不要包含任何其他说明文字。`;
 

@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
 import { Layout, Steps, message } from 'antd'
-import { FileTextOutlined, SettingOutlined, EyeOutlined, DownloadOutlined } from '@ant-design/icons'
+import { FileTextOutlined, SettingOutlined, TeamOutlined, EyeOutlined, DownloadOutlined } from '@ant-design/icons'
 import InputStep from './components/InputStep'
 import ConfigStep from './components/ConfigStep'
+import AgentDesignStep from './components/AgentDesignStep'
 import PreviewStep from './components/PreviewStep'
 import ExportStep from './components/ExportStep'
-import type { PRDDocument, Platform, TechStackConfig } from './types'
+import type { PRDDocument, Platform, TechStackConfig, AgentPatternType } from './types'
 import './App.css'
 
 const { Content, Header } = Layout
@@ -18,6 +19,10 @@ const steps = [
   {
     title: '配置选项',
     icon: <SettingOutlined />,
+  },
+  {
+    title: 'Agent 设计',
+    icon: <TeamOutlined />,
   },
   {
     title: '预览 PRD',
@@ -44,6 +49,13 @@ function App() {
   const [techStack, setTechStack] = useState<TechStackConfig>(defaultTechStack)
   const [prdDocument, setPrdDocument] = useState<PRDDocument | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
+  const [agentWorkflow, setAgentWorkflow] = useState<{
+    pattern: AgentPatternType
+    patternName: string
+    roles: any[]
+    executionOrder: string
+    handoffRules: any[]
+  } | null>(null)
 
   const handleNext = () => {
     if (currentStep === 0 && !requirement.trim()) {
@@ -67,6 +79,7 @@ function App() {
           requirement,
           techStack: techStack.key,
           platform,
+          agentWorkflow,
         }),
       })
 
@@ -77,7 +90,7 @@ function App() {
 
       const result = await response.json()
       setPrdDocument(result.data)
-      setCurrentStep(2)
+      setCurrentStep(3)
       message.success('PRD 生成成功！')
     } catch (error) {
       message.error(error instanceof Error ? error.message : '生成 PRD 失败')
@@ -110,13 +123,22 @@ function App() {
         )
       case 2:
         return (
+          <AgentDesignStep
+            initialWorkflow={agentWorkflow}
+            onWorkflowChange={setAgentWorkflow}
+            onPrev={handlePrev}
+            onNext={handleNext}
+          />
+        )
+      case 3:
+        return (
           <PreviewStep
             prdDocument={prdDocument}
             onPrev={handlePrev}
             onNext={handleNext}
           />
         )
-      case 3:
+      case 4:
         return (
           <ExportStep
             prdDocument={prdDocument}

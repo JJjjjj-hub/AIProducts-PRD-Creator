@@ -52,6 +52,47 @@ export interface PriorityItem {
   duration: string;
 }
 
+// Agent 协作相关类型
+export type AgentTool =
+  | 'read'
+  | 'edit'
+  | 'write'
+  | 'grep'
+  | 'glob'
+  | 'bash'
+  | 'web_search'
+  | 'ask_user';
+
+export interface AgentRole {
+  id: string;
+  name: string;
+  description: string;
+  responsibilities: string[];
+  allowedTools: AgentTool[];
+  inputFormat: string;
+  outputFormat: string;
+  constraints?: string[];
+}
+
+export interface AgentWorkflow {
+  roles: AgentRole[];
+  executionOrder: 'sequential' | 'parallel' | 'mixed';
+  handoffRules: {
+    from: string;
+    to: string;
+    condition: string;
+  }[];
+}
+
+export type AgentPatternType = 'code_review' | 'requirement_analysis' | 'feature_development' | 'custom';
+
+export interface AgentPattern {
+  key: AgentPatternType;
+  name: string;
+  description: string;
+  workflow: AgentWorkflow;
+}
+
 export interface PRDDocument {
   title: string;
   version: string;
@@ -74,6 +115,19 @@ export interface PRDDocument {
   database: DatabaseTable[];
   techStack: TechStackConfig;
   techStackReason: string;
+
+  // Agent 协作规范（新增）
+  agentWorkflow?: {
+    pattern: AgentPatternType;
+    patternName: string;
+    roles: AgentRole[];
+    executionOrder: string;
+    handoffRules: {
+      from: string;
+      to: string;
+      condition: string;
+    }[];
+  };
 
   priorities: PriorityItem[];
   risks: RiskItem[];
