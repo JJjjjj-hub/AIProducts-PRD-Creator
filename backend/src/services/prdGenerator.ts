@@ -46,25 +46,89 @@ const techStackOptions: Record<string, TechStack> = {
     frontend: 'React 18 + TypeScript + Vite + Ant Design / Tailwind CSS',
     backend: 'Node.js + Express + TypeScript',
     database: 'MongoDB + Mongoose',
-    other: ['Redis (缓存)', 'JWT (认证)', 'AWS S3 / 阿里云 OSS (文件存储)']
+    other: ['Redis (缓存)', 'JWT (认证)', 'AWS S3 / 阿里云 OSS (文件存储)'],
+    pros: ['全栈 JavaScript，开发效率高', 'React 生态丰富', 'Node.js 异步性能好', 'MongoDB 灵活数据模型'],
+    cons: ['Node.js 不适合 CPU 密集型', 'MongoDB 事务支持较弱', 'JavaScript 弱类型问题'],
+    bestFor: ['快速原型开发', '实时应用', 'I/O 密集型应用', '中小型项目'],
+    learningCurve: 'easy',
+    community: 'large'
   },
   'vue-node-postgres': {
     frontend: 'Vue 3 + TypeScript + Vite + Element Plus',
-    backend: 'Node.js + Express/NestJS + TypeScript',
+    backend: 'Node.js + NestJS + TypeScript',
     database: 'PostgreSQL + Prisma ORM',
-    other: ['Redis', 'JWT', 'MinIO (对象存储)']
+    other: ['Redis', 'JWT', 'MinIO (对象存储)'],
+    pros: ['Vue 3 组合式 API 清晰', 'NestJS 企业级架构', 'PostgreSQL 功能强大', 'Prisma 类型安全'],
+    cons: ['Vue 生态比 React 略小', 'NestJS 学习曲线陡峭', '整体架构较重'],
+    bestFor: ['企业级应用', '复杂业务系统', '数据密集型应用', '中大型团队'],
+    learningCurve: 'medium',
+    community: 'large'
   },
   'next-prisma-postgres': {
     frontend: 'Next.js 14 + App Router + TypeScript + Tailwind CSS + shadcn/ui',
     backend: 'Next.js API Routes + tRPC',
     database: 'PostgreSQL + Prisma',
-    other: ['NextAuth.js', 'Vercel (部署)', 'Uploadthing (文件上传)']
+    other: ['NextAuth.js', 'Vercel (部署)', 'Uploadthing (文件上传)'],
+    pros: ['全栈 React 统一体验', 'SSR SEO 友好', 'tRPC 端到端类型安全', 'Vercel 部署简单'],
+    cons: ['Next.js 学习成本高', 'SSR 增加复杂度', '部署平台锁定风险'],
+    bestFor: ['内容密集型应用', '需要 SEO 的应用', '全栈 TypeScript 项目', '快速上线'],
+    learningCurve: 'medium',
+    community: 'large'
   },
   'react-springboot-mysql': {
     frontend: 'React 18 + TypeScript + Ant Design',
     backend: 'Spring Boot 3 + Java 17 + MyBatis-Plus',
     database: 'MySQL 8.0',
-    other: ['Redis', 'Spring Security', 'MinIO']
+    other: ['Redis', 'Spring Security', 'MinIO'],
+    pros: ['Java 生态成熟稳定', 'Spring Boot 企业级标准', 'MySQL 运维成熟', '并发处理能力强'],
+    cons: ['开发效率相对较低', '内存占用较大', '部署配置复杂', '学习曲线陡峭'],
+    bestFor: ['大型企业级应用', '金融系统', '高并发系统', '长期维护项目'],
+    learningCurve: 'hard',
+    community: 'large'
+  },
+  'react-go-postgres': {
+    frontend: 'React 18 + TypeScript + Ant Design',
+    backend: 'Go 1.21 + Gin / Echo + GORM',
+    database: 'PostgreSQL + GORM',
+    other: ['Redis', 'JWT', 'Docker'],
+    pros: ['Go 性能优异', '编译型语言部署简单', '内存占用低', '适合微服务架构'],
+    cons: ['Go 生态相对较小', '错误处理较繁琐', 'ORM 功能相对简单'],
+    bestFor: ['高性能后端', '微服务架构', '云原生应用', 'DevOps 工具'],
+    learningCurve: 'medium',
+    community: 'medium'
+  },
+  'vue-django-postgres': {
+    frontend: 'Vue 3 + TypeScript + Element Plus',
+    backend: 'Python 3.11 + Django 4.2 + Django REST Framework',
+    database: 'PostgreSQL + Django ORM',
+    other: ['Redis', 'Celery (异步任务)', 'MinIO'],
+    pros: ['Python 语法简洁开发快', 'Django 开箱即用', 'Admin 后台自动生成', 'AI 集成方便'],
+    cons: ['Python 性能相对较慢', 'GIL 限制多线程', 'Django 较重不够灵活'],
+    bestFor: ['快速开发', '内容管理系统', '数据分析应用', 'AI 集成应用'],
+    learningCurve: 'easy',
+    community: 'large'
+  },
+  'react-rust-postgres': {
+    frontend: 'React 18 + TypeScript + Tailwind CSS',
+    backend: 'Rust + Actix-web / Axum + SQLx',
+    database: 'PostgreSQL + SQLx',
+    other: ['Redis', 'Tokio (异步运行时)', 'Prometheus (监控)'],
+    pros: ['Rust 内存安全', '极致性能', '并发安全编译期检查', 'WebAssembly 支持好'],
+    cons: ['学习曲线非常陡峭', '开发速度较慢', '生态相对较小', '编译时间较长'],
+    bestFor: ['高性能系统', '系统编程', '区块链应用', '安全关键应用'],
+    learningCurve: 'hard',
+    community: 'medium'
+  },
+  'angular-dotnet-sqlserver': {
+    frontend: 'Angular 17 + TypeScript + Material UI',
+    backend: '.NET 8 + ASP.NET Core + Entity Framework',
+    database: 'SQL Server 2022',
+    other: ['Azure AD (认证)', 'Azure Blob Storage', 'SignalR (实时通信)'],
+    pros: ['微软生态企业级支持', 'Angular 框架完整规范统一', '.NET 性能持续提升', 'Azure 云服务集成好'],
+    cons: ['Angular 学习成本高', '灵活性不如 React/Vue', '主要面向企业市场'],
+    bestFor: ['微软生态企业', '企业级应用', 'Windows 环境', '内部管理系统'],
+    learningCurve: 'medium',
+    community: 'large'
   }
 };
 

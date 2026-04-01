@@ -7,6 +7,11 @@ export interface TechStackConfig {
   backend: string;
   database: string;
   other?: string[];
+  pros: string[];
+  cons: string[];
+  bestFor: string[];
+  learningCurve: 'easy' | 'medium' | 'hard';
+  community: 'small' | 'medium' | 'large';
 }
 
 export interface PageInterface {

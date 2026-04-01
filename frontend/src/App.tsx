@@ -45,6 +45,22 @@ const defaultTechStack: TechStackConfig = {
   frontend: 'React 18 + TypeScript + Vite + Ant Design',
   backend: 'Node.js + Express + TypeScript',
   database: 'MongoDB + Mongoose',
+  other: ['Redis (缓存)', 'JWT (认证)', 'AWS S3 / 阿里云 OSS (文件存储)'],
+  pros: [
+    '全栈 JavaScript，开发效率高',
+    'React 生态丰富，组件库成熟',
+    'Node.js 异步性能好，适合 I/O 密集型',
+    'MongoDB 灵活的数据模型',
+    '大型社区，资源丰富'
+  ],
+  cons: [
+    'Node.js 不适合 CPU 密集型任务',
+    'MongoDB 事务支持相对较弱',
+    'JavaScript 弱类型问题（需配合 TS）'
+  ],
+  bestFor: ['快速原型开发', '实时应用', 'I/O 密集型应用', '中小型项目'],
+  learningCurve: 'easy',
+  community: 'large'
 }
 
 function App() {

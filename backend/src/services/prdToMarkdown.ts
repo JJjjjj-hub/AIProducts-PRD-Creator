@@ -180,7 +180,33 @@ export function prdToMarkdown(prd: PRDDocument): string {
     sections.push(`**其他**: ${prd.techStack.other.join(', ')}`);
     sections.push('');
   }
-  sections.push(prd.agentWorkflow ? '### 6.2 选型理由' : '### 5.2 选型理由');
+  sections.push(prd.agentWorkflow ? '### 6.2 优劣势分析' : '### 5.2 优劣势分析');
+  sections.push('');
+  if (prd.techStack.pros && prd.techStack.pros.length > 0) {
+    sections.push('**优势**：');
+    sections.push('');
+    prd.techStack.pros.forEach(pro => {
+      sections.push(`- ✅ ${pro}`);
+    });
+    sections.push('');
+  }
+  if (prd.techStack.cons && prd.techStack.cons.length > 0) {
+    sections.push('**劣势**：');
+    sections.push('');
+    prd.techStack.cons.forEach(con => {
+      sections.push(`- ⚠️ ${con}`);
+    });
+    sections.push('');
+  }
+  if (prd.techStack.bestFor && prd.techStack.bestFor.length > 0) {
+    sections.push('**适用场景**：');
+    sections.push('');
+    prd.techStack.bestFor.forEach(item => {
+      sections.push(`- 🎯 ${item}`);
+    });
+    sections.push('');
+  }
+  sections.push(prd.agentWorkflow ? '### 6.3 选型理由' : '### 5.3 选型理由');
   sections.push('');
   sections.push(prd.techStackReason);
   sections.push('');
