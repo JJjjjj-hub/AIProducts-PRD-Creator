@@ -74,6 +74,52 @@ export interface AgentRole {
 
 export type AgentPatternType = 'code_review' | 'requirement_analysis' | 'feature_development' | 'custom';
 
+// 工具链规范相关类型
+export interface ToolConstraint {
+  tool: AgentTool;
+  enabled: boolean;
+  requireApproval?: boolean;
+  preConditions?: string[];
+  postActions?: string[];
+  paramConstraints?: {
+    allowedCommands?: string[];
+    forbiddenPatterns?: string[];
+    maxFileSize?: number;
+    allowedPaths?: string[];
+    forbiddenPaths?: string[];
+  };
+  timeout?: number;
+  retryPolicy?: {
+    maxRetries: number;
+    backoffType: 'fixed' | 'exponential';
+  };
+}
+
+export interface ToolChainRule {
+  id: string;
+  name: string;
+  description: string;
+  beforeTools: AgentTool[];
+  afterTools: AgentTool[];
+  condition: string;
+  mandatory: boolean;
+}
+
+export interface ToolChainSpec {
+  globalRules: {
+    maxConcurrentTools: number;
+    requireConfirmation: boolean;
+    logAllOperations: boolean;
+    dryRunMode: boolean;
+  };
+  roleToolChains: {
+    roleId: string;
+    roleName: string;
+    toolConstraints: ToolConstraint[];
+    executionRules: ToolChainRule[];
+  }[];
+}
+
 export interface AgentWorkflow {
   pattern: AgentPatternType;
   patternName: string;
@@ -84,6 +130,7 @@ export interface AgentWorkflow {
     to: string;
     condition: string;
   }[];
+  toolChainSpec?: ToolChainSpec;
 }
 
 export interface PRDDocument {

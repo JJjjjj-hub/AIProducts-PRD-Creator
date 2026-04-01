@@ -186,7 +186,7 @@ const PreviewStep: React.FC<PreviewStepProps> = ({ prdDocument, onPrev, onNext }
       );
     }
 
-    const { patternName, executionOrder, roles, handoffRules } = prdDocument.agentWorkflow;
+    const { patternName, executionOrder, roles, handoffRules, toolChainSpec } = prdDocument.agentWorkflow;
 
     return (
       <div className="tab-content">
@@ -241,6 +241,85 @@ const PreviewStep: React.FC<PreviewStepProps> = ({ prdDocument, onPrev, onNext }
                 { title: '条件', dataIndex: 'condition', key: 'condition' },
               ]}
             />
+          </>
+        )}
+
+        {toolChainSpec && (
+          <>
+            <Title level={4} style={{ marginTop: 24 }}>工具链规范</Title>
+            <Card size="small" title="全局规则" style={{ marginBottom: 16 }}>
+              <Paragraph>最大并发工具数：{toolChainSpec.globalRules.maxConcurrentTools}</Paragraph>
+              <Paragraph>危险操作需确认：{toolChainSpec.globalRules.requireConfirmation ? '是' : '否'}</Paragraph>
+              <Paragraph>记录所有操作：{toolChainSpec.globalRules.logAllOperations ? '是' : '否'}</Paragraph>
+              <Paragraph>试运行模式：{toolChainSpec.globalRules.dryRunMode ? '是' : '否'}</Paragraph>
+            </Card>
+
+            <Collapse accordion>
+              {toolChainSpec.roleToolChains.map((rtc, idx) => (
+                <Panel header={`${rtc.roleName} 工具链`} key={`chain-${idx}`}>
+                  <Title level={5}>工具约束</Title>
+                  <List
+                    dataSource={rtc.toolConstraints.filter(tc => tc.enabled)}
+                    renderItem={tc => (
+                      <List.Item>
+                        <List.Item.Meta
+                          title={
+                            <Space>
+                              <Tag color={tc.requireApproval ? 'warning' : 'success'}>{tc.tool}</Tag>
+                              {tc.timeout && <Tag>超时: {tc.timeout}s</Tag>}
+                              {tc.retryPolicy && <Tag>重试: {tc.retryPolicy.maxRetries}次</Tag>}
+                            </Space>
+                          }
+                          description={
+                            <>
+                              {tc.paramConstraints?.forbiddenPatterns && tc.paramConstraints.forbiddenPatterns.length > 0 && (
+                                <div style={{ color: '#ff4d4f', marginTop: 8 }}>
+                                  禁止模式: {tc.paramConstraints.forbiddenPatterns.join(', ')}
+                                </div>
+                              )}
+                              {tc.paramConstraints?.allowedPaths && tc.paramConstraints.allowedPaths.length > 0 && (
+                                <div style={{ marginTop: 8 }}>
+                                  允许路径: {tc.paramConstraints.allowedPaths.join(', ')}
+                                </div>
+                              )}
+                              {tc.paramConstraints?.forbiddenPaths && tc.paramConstraints.forbiddenPaths.length > 0 && (
+                                <div style={{ color: '#ff4d4f', marginTop: 8 }}>
+                                  禁止路径: {tc.paramConstraints.forbiddenPaths.join(', ')}
+                                </div>
+                              )}
+                            </>
+                          }
+                        />
+                      </List.Item>
+                    )}
+                  />
+
+                  {rtc.executionRules.length > 0 && (
+                    <>
+                      <Title level={5} style={{ marginTop: 16 }}>执行规则</Title>
+                      <List
+                        dataSource={rtc.executionRules}
+                        renderItem={rule => (
+                          <List.Item>
+                            <List.Item.Meta
+                              title={`${rule.name} ${rule.mandatory ? '(强制)' : '(可选)'}`}
+                              description={
+                                <>
+                                  {rule.description && <div>{rule.description}</div>}
+                                  {rule.beforeTools.length > 0 && <div>前置: {rule.beforeTools.join(', ')}</div>}
+                                  {rule.afterTools.length > 0 && <div>后置: {rule.afterTools.join(', ')}</div>}
+                                  {rule.condition && <div>条件: {rule.condition}</div>}
+                                </>
+                              }
+                            />
+                          </List.Item>
+                        )}
+                      />
+                    </>
+                  )}
+                </Panel>
+              ))}
+            </Collapse>
           </>
         )}
       </div>

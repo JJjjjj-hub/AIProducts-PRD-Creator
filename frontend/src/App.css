@@ -144,6 +144,12 @@
   margin: 0 auto;
 }
 
+/* ToolChainSpec 样式 */
+.tool-chain-spec {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
 /* 通用按钮布局 */
 .action-buttons {
   display: flex;

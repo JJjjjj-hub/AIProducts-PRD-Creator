@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, Radio, Button, Space, Typography, Select, Tag, Spin } from 'antd';
-import { ArrowLeftOutlined, RocketOutlined, DatabaseOutlined, CodeOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, ArrowRightOutlined, DatabaseOutlined, CodeOutlined } from '@ant-design/icons';
 import type { Platform, TechStackConfig } from '../types';
 
 const { Title, Text, Paragraph } = Typography;
@@ -12,8 +12,7 @@ interface ConfigStepProps {
   techStack: TechStackConfig;
   onTechStackChange: (value: TechStackConfig) => void;
   onPrev: () => void;
-  onGenerate: () => void;
-  isGenerating: boolean;
+  onNext: () => void;
 }
 
 const techStackOptions: TechStackConfig[] = [
@@ -57,8 +56,7 @@ const ConfigStep: React.FC<ConfigStepProps> = ({
   techStack,
   onTechStackChange,
   onPrev,
-  onGenerate,
-  isGenerating,
+  onNext,
 }) => {
   return (
     <div className="config-step">
@@ -145,12 +143,10 @@ const ConfigStep: React.FC<ConfigStepProps> = ({
           <Button
             type="primary"
             size="large"
-            onClick={onGenerate}
-            loading={isGenerating}
-            icon={<RocketOutlined />}
-            disabled={isGenerating}
+            onClick={onNext}
+            icon={<ArrowRightOutlined />}
           >
-            {isGenerating ? 'AI 正在生成 PRD...' : '生成 PRD'}
+            下一步
           </Button>
         </div>
       </Space>

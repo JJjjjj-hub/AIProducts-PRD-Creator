@@ -108,6 +108,61 @@ export function prdToMarkdown(prd: PRDDocument): string {
       });
       sections.push('');
     }
+
+    // 工具链规范
+    if (prd.agentWorkflow.toolChainSpec) {
+      sections.push('### 5.4 工具链规范');
+      sections.push('');
+
+      sections.push('#### 5.4.1 全局规则');
+      sections.push('');
+      sections.push(`- 最大并发工具数: ${prd.agentWorkflow.toolChainSpec.globalRules.maxConcurrentTools}`);
+      sections.push(`- 危险操作需确认: ${prd.agentWorkflow.toolChainSpec.globalRules.requireConfirmation ? '是' : '否'}`);
+      sections.push(`- 记录所有操作: ${prd.agentWorkflow.toolChainSpec.globalRules.logAllOperations ? '是' : '否'}`);
+      sections.push(`- 试运行模式: ${prd.agentWorkflow.toolChainSpec.globalRules.dryRunMode ? '是' : '否'}`);
+      sections.push('');
+
+      sections.push('#### 5.4.2 角色工具链');
+      sections.push('');
+      prd.agentWorkflow.toolChainSpec.roleToolChains.forEach((rtc, rtcIndex) => {
+        sections.push(`**${rtcIndex + 1}. ${rtc.roleName}**`);
+        sections.push('');
+
+        sections.push('*工具约束*:'
+);
+        sections.push('');
+        rtc.toolConstraints.filter(tc => tc.enabled).forEach(tc => {
+          sections.push(`- **${tc.tool}**`);
+          if (tc.requireApproval) sections.push(`  - ⚠️ 需要审批`);
+          if (tc.timeout) sections.push(`  - 超时: ${tc.timeout}秒`);
+          if (tc.retryPolicy) sections.push(`  - 重试: ${tc.retryPolicy.maxRetries}次`);
+          if (tc.paramConstraints?.forbiddenPatterns?.length) {
+            sections.push(`  - 禁止模式: ${tc.paramConstraints.forbiddenPatterns.join(', ')}`);
+          }
+          if (tc.paramConstraints?.allowedPaths?.length) {
+            sections.push(`  - 允许路径: ${tc.paramConstraints.allowedPaths.join(', ')}`);
+          }
+          if (tc.paramConstraints?.forbiddenPaths?.length) {
+            sections.push(`  - 禁止路径: ${tc.paramConstraints.forbiddenPaths.join(', ')}`);
+          }
+        });
+        sections.push('');
+
+        if (rtc.executionRules.length > 0) {
+          sections.push('*执行规则*:'
+);
+          sections.push('');
+          rtc.executionRules.forEach(rule => {
+            sections.push(`- ${rule.name} ${rule.mandatory ? '(强制)' : '(可选)'}`);
+            if (rule.description) sections.push(`  - ${rule.description}`);
+            if (rule.beforeTools.length) sections.push(`  - 前置工具: ${rule.beforeTools.join(', ')}`);
+            if (rule.afterTools.length) sections.push(`  - 后置工具: ${rule.afterTools.join(', ')}`);
+            if (rule.condition) sections.push(`  - 条件: ${rule.condition}`);
+          });
+          sections.push('');
+        }
+      });
+    }
   }
 
   // 6. 技术选型推荐

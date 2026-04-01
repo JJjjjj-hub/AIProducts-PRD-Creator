@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
 import { Layout, Steps, message } from 'antd'
-import { FileTextOutlined, SettingOutlined, TeamOutlined, EyeOutlined, DownloadOutlined } from '@ant-design/icons'
+import { FileTextOutlined, SettingOutlined, TeamOutlined, ToolOutlined, EyeOutlined, DownloadOutlined } from '@ant-design/icons'
 import InputStep from './components/InputStep'
 import ConfigStep from './components/ConfigStep'
 import AgentDesignStep from './components/AgentDesignStep'
+import ToolChainSpec from './components/ToolChainSpec'
 import PreviewStep from './components/PreviewStep'
 import ExportStep from './components/ExportStep'
-import type { PRDDocument, Platform, TechStackConfig, AgentPatternType } from './types'
+import type { PRDDocument, Platform, TechStackConfig, AgentPatternType, ToolChainSpec as ToolChainSpecType } from './types'
 import './App.css'
 
 const { Content, Header } = Layout
@@ -23,6 +24,10 @@ const steps = [
   {
     title: 'Agent 设计',
     icon: <TeamOutlined />,
+  },
+  {
+    title: '工具链规范',
+    icon: <ToolOutlined />,
   },
   {
     title: '预览 PRD',
@@ -56,6 +61,7 @@ function App() {
     executionOrder: string
     handoffRules: any[]
   } | null>(null)
+  const [toolChainSpec, setToolChainSpec] = useState<ToolChainSpecType | null>(null)
 
   const handleNext = () => {
     if (currentStep === 0 && !requirement.trim()) {
@@ -79,7 +85,10 @@ function App() {
           requirement,
           techStack: techStack.key,
           platform,
-          agentWorkflow,
+          agentWorkflow: agentWorkflow ? {
+            ...agentWorkflow,
+            toolChainSpec,
+          } : undefined,
         }),
       })
 
@@ -117,8 +126,7 @@ function App() {
             techStack={techStack}
             onTechStackChange={setTechStack}
             onPrev={handlePrev}
-            onGenerate={handleGenerate}
-            isGenerating={isGenerating}
+            onNext={handleNext}
           />
         )
       case 2:
@@ -132,13 +140,23 @@ function App() {
         )
       case 3:
         return (
+          <ToolChainSpec
+            roles={agentWorkflow?.roles || []}
+            initialSpec={toolChainSpec}
+            onSpecChange={setToolChainSpec}
+            onPrev={handlePrev}
+            onNext={handleNext}
+          />
+        )
+      case 4:
+        return (
           <PreviewStep
             prdDocument={prdDocument}
             onPrev={handlePrev}
             onNext={handleNext}
           />
         )
-      case 4:
+      case 5:
         return (
           <ExportStep
             prdDocument={prdDocument}
