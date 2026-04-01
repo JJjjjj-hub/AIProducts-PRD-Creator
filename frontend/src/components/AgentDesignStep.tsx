@@ -356,8 +356,9 @@ const AgentDesignStep: React.FC<AgentDesignStepProps> = ({
       <Radio.Group
         value={selectedPattern}
         onChange={(e) => {
-          setSelectedPattern(e.target.value);
-          setIsCustomizing(false);
+          const value = e.target.value;
+          setSelectedPattern(value);
+          setIsCustomizing(value === 'custom');
         }}
         optionType="button"
         buttonStyle="solid"
@@ -386,7 +387,6 @@ const AgentDesignStep: React.FC<AgentDesignStepProps> = ({
         <Radio.Button
           value="custom"
           style={{ height: 'auto', padding: 16, textAlign: 'left' }}
-          onClick={() => setIsCustomizing(true)}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <EditOutlined style={{ fontSize: 24, color: '#722ed1' }} />

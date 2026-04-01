@@ -16,7 +16,7 @@ app.use(express.json({ limit: '50mb' }));
 // 生成 PRD
 app.post('/api/generate-prd', async (req, res) => {
   try {
-    const { requirement, techStack, platform, agentWorkflow } = req.body;
+    const { requirement, techStack, platform, agentWorkflow, verificationTests, aiConfig } = req.body;
 
     if (!requirement || !techStack || !platform) {
       return res.status(400).json({
@@ -24,7 +24,14 @@ app.post('/api/generate-prd', async (req, res) => {
       });
     }
 
-    const prd = await generatePRD(requirement, techStack, platform, agentWorkflow);
+    // 验证 AI 配置
+    if (aiConfig && (!aiConfig.apiKey || !aiConfig.baseURL)) {
+      return res.status(400).json({
+        error: 'AI 配置不完整，请提供 API Key 和 API 地址'
+      });
+    }
+
+    const prd = await generatePRD(requirement, techStack, platform, agentWorkflow, verificationTests, aiConfig);
     res.json({ success: true, data: prd });
   } catch (error) {
     console.error('生成 PRD 失败:', error);

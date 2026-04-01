@@ -1,16 +1,37 @@
 import OpenAI from 'openai';
-import { PRDDocument, Platform, TechStack, AgentWorkflow } from '../types/prd';
+import { PRDDocument, Platform, TechStack, AgentWorkflow, VerificationTestSpec } from '../types/prd';
 
-let openai: OpenAI | null = null;
+// AI 配置类型
+export interface AIConfig {
+  provider: 'kimi' | 'openai' | 'anthropic' | 'deepseek' | 'custom';
+  apiKey: string;
+  baseURL: string;
+  model: string;
+}
 
-function getOpenAIClient(): OpenAI {
-  if (!openai) {
-    openai = new OpenAI({
-      apiKey: process.env.ANTHROPIC_API_KEY || '',
-      baseURL: 'https://api.moonshot.cn/v1',
+// 创建 OpenAI 客户端（支持多种 AI 提供商）
+function createOpenAIClient(aiConfig?: AIConfig): OpenAI {
+  if (aiConfig) {
+    return new OpenAI({
+      apiKey: aiConfig.apiKey,
+      baseURL: aiConfig.baseURL,
     });
   }
-  return openai;
+
+  // 降级：使用环境变量配置（向后兼容）
+  return new OpenAI({
+    apiKey: process.env.ANTHROPIC_API_KEY || '',
+    baseURL: 'https://api.moonshot.cn/v1',
+  });
+}
+
+// 获取模型名称
+function getModelName(aiConfig?: AIConfig): string {
+  if (aiConfig?.model) {
+    return aiConfig.model;
+  }
+  // 默认模型
+  return 'moonshot-v1-128k';
 }
 
 function formatAgentWorkflow(workflow: AgentWorkflow | undefined): string {
@@ -149,7 +170,9 @@ export async function generatePRD(
   requirement: string,
   techStackKey: string,
   platform: Platform,
-  agentWorkflow?: AgentWorkflow
+  agentWorkflow?: AgentWorkflow,
+  verificationTests?: VerificationTestSpec,
+  aiConfig?: AIConfig
 ): Promise<PRDDocument> {
   const techStack = getTechStackConfig(techStackKey);
   const platformDesc = getPlatformDescription(platform);
@@ -277,8 +300,11 @@ ${agentWorkflow ? '7. 必须包含 agentWorkflow 字段，使用用户定义的�
 请直接返回 JSON 数据，不要包含任何其他说明文字。`;
 
   try {
-    const response = await getOpenAIClient().chat.completions.create({
-      model: 'moonshot-v1-128k',
+    const client = createOpenAIClient(aiConfig);
+    const model = getModelName(aiConfig);
+
+    const response = await client.chat.completions.create({
+      model: model,
       max_tokens: 8000,
       messages: [
         { role: 'system', content: systemPrompt },
@@ -303,6 +329,16 @@ ${agentWorkflow ? '7. 必须包含 agentWorkflow 字段，使用用户定义的�
     // 确保 techStack 使用用户选择的配置
     prdData.techStack = techStack;
     prdData.createdAt = new Date().toISOString().split('T')[0];
+
+    // 合并用户配置的 Agent 协作模式
+    if (agentWorkflow) {
+      prdData.agentWorkflow = agentWorkflow;
+    }
+
+    // 合并用户配置的验证测试规范
+    if (verificationTests) {
+      prdData.verificationTests = verificationTests;
+    }
 
     return prdData;
   } catch (error) {

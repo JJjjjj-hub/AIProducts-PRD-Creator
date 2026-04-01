@@ -260,6 +260,96 @@ export function prdToMarkdown(prd: PRDDocument): string {
   });
   sections.push('');
 
+  // 10. 验证测试规范（新增）
+  if (prd.verificationTests) {
+    const vt = prd.verificationTests;
+    sections.push(prd.agentWorkflow ? '## 10. 验证测试规范' : '## 9. 验证测试规范');
+    sections.push('');
+
+    // 测试策略
+    sections.push(prd.agentWorkflow ? '### 10.1 测试策略' : '### 9.1 测试策略');
+    sections.push('');
+    sections.push('**覆盖率目标**：');
+    sections.push(`- 单元测试：${vt.globalStrategy.coverageTarget.unit}%`);
+    sections.push(`- 集成测试：${vt.globalStrategy.coverageTarget.integration}%`);
+    sections.push(`- E2E 测试：${vt.globalStrategy.coverageTarget.e2e}%`);
+    sections.push(`- 整体覆盖率：${vt.globalStrategy.coverageTarget.overall}%`);
+    sections.push('');
+    sections.push(`**自动化率目标**：${vt.globalStrategy.automationTarget}%`);
+    sections.push(`**测试模式**：${vt.globalStrategy.testPattern === 'tdd' ? 'TDD（测试驱动开发）' : vt.globalStrategy.testPattern === 'bdd' ? 'BDD（行为驱动开发）' : '传统模式'}`);
+    sections.push(`**CI 集成**：${vt.globalStrategy.ciIntegration ? '已启用' : '未启用'}`);
+    sections.push('');
+
+    // 测试用例
+    if (vt.testCases.length > 0) {
+      sections.push(prd.agentWorkflow ? '### 10.2 测试用例' : '### 9.2 测试用例');
+      sections.push('');
+      vt.testCases.forEach((tc, idx) => {
+        sections.push(`#### ${tc.id}: ${tc.name}`);
+        sections.push('');
+        sections.push(`**类型**：${tc.type === 'unit' ? '单元测试' : tc.type === 'integration' ? '集成测试' : tc.type === 'e2e' ? 'E2E 测试' : tc.type === 'performance' ? '性能测试' : '安全测试'}`);
+        sections.push(`**优先级**：${tc.priority === 'critical' ? '关键' : tc.priority === 'high' ? '高' : tc.priority === 'medium' ? '中' : '低'}`);
+        sections.push(`**所属模块**：${tc.module}`);
+        sections.push(`**自动化**：${tc.automation ? '✅ 是' : '❌ 否'}`);
+        sections.push('');
+        if (tc.description) {
+          sections.push(`**描述**：${tc.description}`);
+          sections.push('');
+        }
+        if (tc.preconditions.length > 0) {
+          sections.push('**前置条件**：');
+          tc.preconditions.forEach(pre => sections.push(`- ${pre}`));
+          sections.push('');
+        }
+        sections.push('**测试步骤**：');
+        tc.steps.forEach((step, sIdx) => sections.push(`${sIdx + 1}. ${step}`));
+        sections.push('');
+        sections.push(`**预期结果**：${tc.expectedResult}`);
+        sections.push('');
+        if (tc.testData) {
+          sections.push(`**测试数据**：${tc.testData}`);
+          sections.push('');
+        }
+      });
+    }
+
+    // 边界场景
+    if (vt.boundaryScenarios.length > 0) {
+      sections.push(prd.agentWorkflow ? '### 10.3 边界场景' : '### 9.3 边界场景');
+      sections.push('');
+      sections.push('| 场景 | 描述 | 输入 | 预期行为 | 风险等级 |');
+      sections.push('| :--- | :--- | :--- | :--- | :--- |');
+      vt.boundaryScenarios.forEach(bs => {
+        const riskLabel = bs.risk === 'high' ? '🔴 高' : bs.risk === 'medium' ? '🟡 中' : '🟢 低';
+        sections.push(`| ${bs.name} | ${bs.description} | ${bs.input} | ${bs.expectedBehavior} | ${riskLabel} |`);
+      });
+      sections.push('');
+    }
+
+    // 测试数据
+    if (vt.testData.length > 0) {
+      sections.push(prd.agentWorkflow ? '### 10.4 测试数据需求' : '### 9.4 测试数据需求');
+      sections.push('');
+      sections.push('| 数据类型 | 类型 | 数量 | 格式 | 敏感数据 | GDPR |');
+      sections.push('| :--- | :--- | :--- | :--- | :--- | :--- |');
+      vt.testData.forEach(td => {
+        const typeLabel = td.type === 'static' ? '静态' : td.type === 'dynamic' ? '动态' : '生成';
+        sections.push(`| ${td.name} | ${typeLabel} | ${td.quantity} | ${td.format} | ${td.sensitive ? '是' : '否'} | ${td.gdpr ? '需合规' : '-'} |`);
+      });
+      sections.push('');
+    }
+
+    // 测试工具
+    sections.push(prd.agentWorkflow ? '### 10.5 测试工具链' : '### 9.5 测试工具链');
+    sections.push('');
+    sections.push(`- **单元测试**：${vt.tools.unit}`);
+    sections.push(`- **集成测试**：${vt.tools.integration}`);
+    sections.push(`- **E2E 测试**：${vt.tools.e2e}`);
+    sections.push(`- **覆盖率工具**：${vt.tools.coverage}`);
+    sections.push(`- **Mock 工具**：${vt.tools.mock}`);
+    sections.push('');
+  }
+
   // 附录
   sections.push('---');
   sections.push('');

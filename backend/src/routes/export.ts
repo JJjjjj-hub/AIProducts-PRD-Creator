@@ -34,17 +34,28 @@ exportRouter.post('/pdf', async (req, res) => {
     const htmlContent = markdownToHTML(markdown, prd.title);
 
     const browser = await puppeteer.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
+      headless: 'new',
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-web-security']
     });
 
     const page = await browser.newPage();
+
+    // 设置页面内容并等待字体加载
     await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
+
+    // 等待字体加载完成
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+
+    // 额外等待确保渲染完成
+    await new Promise(resolve => setTimeout(resolve, 500));
 
     const pdf = await page.pdf({
       format: 'A4',
       printBackground: true,
-      margin: { top: '20mm', right: '20mm', bottom: '20mm', left: '20mm' }
+      margin: { top: '20mm', right: '20mm', bottom: '20mm', left: '20mm' },
+      preferCSSPageSize: true
     });
 
     await browser.close();
@@ -104,37 +115,40 @@ function markdownToHTML(markdown: string, title: string): string {
   <meta charset="UTF-8">
   <title>${title}</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.6;
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.8;
       color: #333;
       max-width: 800px;
       margin: 0 auto;
       padding: 20px;
     }
-    h1 { color: #1a1a1a; border-bottom: 2px solid #1890ff; padding-bottom: 10px; }
-    h2 { color: #2c2c2c; border-left: 4px solid #1890ff; padding-left: 10px; margin-top: 30px; }
-    h3 { color: #3d3d3d; margin-top: 25px; }
-    h4 { color: #4d4d4d; }
-    table { border-collapse: collapse; width: 100%; margin: 15px 0; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    th { background-color: #f5f5f5; }
+    h1 { color: #1a1a1a; border-bottom: 2px solid #000; padding-bottom: 10px; font-size: 24px; font-weight: 700; }
+    h2 { color: #2c2c2c; border-left: 4px solid #000; padding-left: 12px; margin-top: 30px; font-size: 18px; font-weight: 600; }
+    h3 { color: #3d3d3d; margin-top: 25px; font-size: 16px; font-weight: 600; }
+    h4 { color: #4d4d4d; font-size: 14px; font-weight: 600; }
+    table { border-collapse: collapse; width: 100%; margin: 15px 0; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background-color: #f5f5f5; font-weight: 600; }
     code {
       background-color: #f4f4f4;
       padding: 2px 6px;
       border-radius: 3px;
-      font-family: Consolas, Monaco, monospace;
-      font-size: 0.9em;
+      font-family: "SF Mono", Monaco, Consolas, monospace;
+      font-size: 0.85em;
     }
     pre {
       background-color: #f8f8f8;
       padding: 15px;
       border-radius: 5px;
       overflow-x: auto;
+      font-size: 13px;
     }
     pre code { background: none; padding: 0; }
-    li { margin: 5px 0; }
+    li { margin: 8px 0; }
     hr { border: none; border-top: 1px solid #eee; margin: 30px 0; }
+    p { margin: 12px 0; }
   </style>
 </head>
 <body>

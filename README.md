@@ -1,170 +1,225 @@
-# 🤖 AI PRD 生成器
+# AI PRD 生成器
 
-> 输入一句话需求，自动生成标准化、可开发、可评审、可维护的产品需求文档（PRD）
+智能产品需求文档生成工具，基于 AI 将一句话需求转化为完整的可执行开发手册。
 
-## ✨ 功能特性
+![PRD Generator](https://img.shields.io/badge/AI-PRD%20Generator-black)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript)
 
-- 📝 **智能生成**：基于 Claude AI，将一句话需求转化为完整 PRD
-- 🎯 **多平台支持**：支持 Web 网页应用和微信小程序
-- 🛠 **技术栈自选**：提供多种前后端技术组合方案
-- 📋 **完整结构**：包含 7 大核心章节：
-  1. 产品概述
-  2. 核心功能模块
-  3. 页面接口清单
-  4. 技术选型推荐
-  5. 开发优先级
-  6. 风险点与应对方案
-  7. 验收标准
-- 💾 **多格式导出**：支持 Markdown、PDF、Word 格式
-- 🔗 **数据库设计**：自动生成数据表结构
+## ✨ 特性
+
+- 🤖 **AI 驱动** - 基于 Kimi API 智能生成 PRD
+- 📝 **完整规范** - 包含产品概述、功能模块、API 接口、数据库设计
+- 👥 **Agent 协作** - 定义 AI 角色分工（研究员、架构师、开发者等）
+- 🔧 **工具链规范** - 配置 Agent 可用工具及安全约束
+- ✅ **验证测试** - 自动生成测试用例和覆盖率目标
+- 📄 **多格式导出** - 支持 Markdown、PDF、Word 导出
 
 ## 🚀 快速开始
 
-### 环境要求
+### 方式一：使用 Docker（推荐）
 
-- Node.js 18+
-- pnpm 或 npm
-- Anthropic API Key
-
-### 安装步骤
-
-1. **克隆项目**
 ```bash
-git clone <your-repo-url>
-cd ai-prd-generator
+docker-compose up -d
+# 访问 http://localhost:3000
 ```
 
-2. **安装依赖**
+### 方式二：手动部署
+
+#### 1. 获取 Kimi API Key
+
+1. 访问 [Kimi 开放平台](https://platform.moonshot.cn/)
+2. 注册账号并创建 API Key
+3. 复制 API Key（格式：`sk-xxxxxxxx`）
+
+#### 2. 部署后端
+
+**使用 Railway（免费）**
+
+[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template)
+
+或者手动：
+
 ```bash
-# 安装根依赖
+cd backend
+
+# 配置环境变量
+cp .env.example .env
+# 编辑 .env，填入你的 API Key
+
 npm install
-
-# 安装后端依赖
-cd backend && npm install
-
-# 安装前端依赖
-cd ../frontend && npm install
-```
-
-3. **配置环境变量**
-```bash
-cp .env.example backend/.env
-# 编辑 backend/.env，添加你的 ANTHROPIC_API_KEY
-```
-
-4. **启动开发服务器**
-```bash
-# 在项目根目录
 npm run dev
+# 后端运行在 http://localhost:3001
 ```
 
-访问 http://localhost:3000 开始使用
+#### 3. 部署前端
+
+**使用 Vercel（免费）**
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
+
+或者手动：
+
+```bash
+cd frontend
+
+# 配置 API 地址
+# 编辑 src/config.ts，修改 API_BASE_URL
+
+npm install
+npm run dev
+# 前端运行在 http://localhost:3000
+```
+
+## 🏗️ 项目结构
+
+```
+ai-prd-generator/
+├── frontend/          # React + TypeScript 前端
+│   ├── src/
+│   │   ├── components/
+│   │   ├── types/
+│   │   └── App.tsx
+│   └── package.json
+├── backend/           # Node.js + Express 后端
+│   ├── src/
+│   │   ├── services/
+│   │   ├── routes/
+│   │   └── index.ts
+│   └── package.json
+└── docker-compose.yml
+```
 
 ## 📖 使用指南
 
 ### 1. 输入需求
 
-在首页输入框中描述你的产品需求，例如：
-> "开发一个在线学习平台，支持视频课程、作业提交、学习进度跟踪和证书生成"
+在输入框中描述你的产品需求，例如：
+
+> 一个类似 TikTok 的短视频分享平台，用户可以录制 15-60 秒视频，添加滤镜和音乐，关注其他用户，点赞评论。
 
 ### 2. 配置选项
 
-- **目标平台**：Web / 微信小程序 / 两者都要
-- **技术栈**：React+Node、Vue+Node、Next.js、Spring Boot 等多种组合
+- **目标平台**：Web、小程序、或两者
+- **技术栈**：React/Vue + Node.js/Python/Go + 数据库
 
-### 3. 生成 PRD
+### 3. Agent 协作设计（可选）
 
-点击"生成 PRD"按钮，AI 将自动生成完整的产品需求文档
+定义 AI 角色分工：
+- **研究员** - 分析需求和技术方案
+- **架构师** - 设计系统架构
+- **开发者** - 编写代码
+- **测试员** - 验证功能
 
-### 4. 预览与导出
+### 4. 工具链规范（可选）
 
-- 在预览页面查看 PRD 的各个章节
-- 支持导出为 Markdown、PDF、Word 格式
+配置每个 Agent 可用的工具：
+- 读取文件
+- 编辑文件
+- 执行命令
+- 搜索代码
+- 安全约束（禁止 `rm -rf` 等）
 
-## 🏗 技术架构
+### 5. 验证测试（可选）
 
-### 前端
-- **框架**：React 18 + TypeScript
-- **UI 库**：Ant Design 5
-- **构建工具**：Vite
+设置测试覆盖率目标：
+- 单元测试覆盖率
+- 集成测试覆盖率
+- E2E 测试覆盖率
+- 测试用例管理
 
-### 后端
-- **框架**：Node.js + Express
-- **AI 集成**：Anthropic Claude API
-- **文档生成**：
-  - Markdown: 原生实现
-  - PDF: Puppeteer
-  - Word: docx.js
+### 6. 生成 PRD
 
-## 📁 项目结构
+点击生成，AI 将输出完整的产品需求文档。
 
+### 7. 导出文档
+
+支持导出为：
+- **Markdown** - 适合 GitHub、Notion
+- **PDF** - 适合打印、邮件发送
+- **Word** - 适合进一步编辑
+
+## 🛠️ 本地开发
+
+### 环境要求
+
+- Node.js 18+
+- npm 9+
+- Kimi API Key
+
+### 启动开发服务器
+
+```bash
+# 终端 1：启动后端
+cd backend
+npm install
+cp .env.example .env
+# 编辑 .env 填入 API Key
+npm run dev
+
+# 终端 2：启动前端
+cd frontend
+npm install
+npm run dev
 ```
-ai-prd-generator/
-├── backend/              # 后端服务
-│   ├── src/
-│   │   ├── index.ts      # 入口文件
-│   │   ├── types/        # 类型定义
-│   │   ├── services/     # 业务服务
-│   │   │   ├── prdGenerator.ts    # PRD 生成
-│   │   │   └── prdToMarkdown.ts   # Markdown 转换
-│   │   └── routes/       # 路由
-│   └── package.json
-├── frontend/             # 前端应用
-│   ├── src/
-│   │   ├── App.tsx       # 主组件
-│   │   ├── components/   # 组件
-│   │   │   ├── InputStep.tsx
-│   │   │   ├── ConfigStep.tsx
-│   │   │   ├── PreviewStep.tsx
-│   │   │   └── ExportStep.tsx
-│   │   └── types/        # 类型定义
-│   └── package.json
-└── package.json
-```
 
-## 🔧 可用技术栈
+访问 http://localhost:3000
 
-| 技术栈 | 前端 | 后端 | 数据库 |
-|--------|------|------|--------|
-| React + Node + MongoDB | React 18 + TypeScript + Vite + Ant Design | Node.js + Express + TypeScript | MongoDB + Mongoose |
-| Vue + Node + PostgreSQL | Vue 3 + TypeScript + Vite + Element Plus | Node.js + NestJS + TypeScript | PostgreSQL + Prisma |
-| Next.js + tRPC + PostgreSQL | Next.js 14 + Tailwind CSS + shadcn/ui | Next.js API Routes + tRPC | PostgreSQL + Prisma |
-| React + Spring Boot + MySQL | React 18 + TypeScript + Ant Design | Spring Boot 3 + Java 17 | MySQL 8.0 |
+## 📝 环境变量
 
-## 🔐 环境变量
+### 后端 (.env)
 
 | 变量名 | 说明 | 必填 |
 |--------|------|------|
-| `ANTHROPIC_API_KEY` | Anthropic API 密钥 | 是 |
-| `PORT` | 后端服务端口 | 否（默认 3001） |
+| `ANTHROPIC_API_KEY` | Kimi API Key | ✅ |
+| `PORT` | 服务端口号 | 否，默认 3001 |
+| `ALLOWED_ORIGIN` | 允许的跨域来源 | 否，默认全部 |
 
-## 📝 API 文档
+### 前端 (.env)
 
-### 生成 PRD
-```http
-POST /api/generate-prd
-Content-Type: application/json
+| 变量名 | 说明 | 必填 |
+|--------|------|------|
+| `VITE_API_URL` | 后端 API 地址 | 否，默认 /api |
 
-{
-  "requirement": "产品需求描述",
-  "techStack": "react-node-mongo",
-  "platform": "web"
-}
-```
+## 🤝 贡献
 
-### 导出文档
-```http
-POST /api/export/{format}
-Content-Type: application/json
+欢迎提交 Issue 和 PR！
 
-# format: markdown | pdf | word
-# body: PRDDocument JSON
-```
-
-## 🤝 贡献指南
-
-欢迎提交 Issue 和 Pull Request！
-
-## 📄 License
+## 📄 许可
 
 MIT License
+
+## 🤖 支持的 AI 提供商
+
+| 提供商 | 特点 | 模型 |
+|--------|------|------|
+| **Kimi** (月之暗面) | 国产，速度快，中文好 | moonshot-v1-8k/32k/128k |
+| **OpenAI** | 国际主流，GPT-4 | gpt-4, gpt-3.5-turbo |
+| **Anthropic** | Claude 3，长文本 | claude-3-opus/sonnet/haiku |
+| **DeepSeek** | 国产开源，性价比高 | deepseek-chat, deepseek-coder |
+| **自定义** | 任何 OpenAI 格式 API | 任意 |
+
+## 🔐 安全说明
+
+- **API Key 存储在浏览器本地** (localStorage)，不会上传到服务器
+- 如果使用公共后端，**不会暴露你的 API Key**
+- 推荐自建后端以获得最佳安全性和性能
+
+## 🚀 快速开始（用户版）
+
+### 1. 获取 API Key
+
+选择你喜欢的 AI 提供商，注册并获取 API Key：
+- [Kimi](https://platform.moonshot.cn/) - 推荐国内用户
+- [OpenAI](https://platform.openai.com/) - 推荐国际用户
+- [DeepSeek](https://platform.deepseek.com/) - 性价比之选
+- [Anthropic](https://console.anthropic.com/) - 长文本处理
+
+### 2. 配置 AI 服务
+
+点击右上角 **"配置 AI"** 按钮，选择提供商并填入 API Key。
+
+### 3. 生成 PRD
+
+输入你的产品需求，点击生成即可。
+

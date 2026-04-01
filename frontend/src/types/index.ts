@@ -190,4 +190,85 @@ export interface PRDDocument {
     nonFunctional: string[];
     testScenarios: string[];
   };
+
+  // 验证测试规范（P2 新增）
+  verificationTests?: VerificationTestSpec;
+}
+
+// 验证测试相关类型
+export type TestType = 'unit' | 'integration' | 'e2e' | 'performance' | 'security';
+export type TestPriority = 'critical' | 'high' | 'medium' | 'low';
+
+export interface TestCase {
+  id: string;
+  name: string;
+  description: string;
+  type: TestType;
+  priority: TestPriority;
+  module: string;
+  preconditions: string[];
+  steps: string[];
+  expectedResult: string;
+  testData?: string;
+  automation: boolean;
+}
+
+export interface TestCoverage {
+  module: string;
+  unit: number; // 百分比
+  integration: number;
+  e2e: number;
+  requirement: number;
+}
+
+export interface BoundaryScenario {
+  name: string;
+  description: string;
+  input: string;
+  expectedBehavior: string;
+  risk: 'high' | 'medium' | 'low';
+}
+
+export interface TestDataRequirement {
+  name: string;
+  type: 'static' | 'dynamic' | 'generated';
+  quantity: string;
+  format: string;
+  sensitive: boolean;
+  gdpr?: boolean;
+}
+
+export interface VerificationTestSpec {
+  globalStrategy: {
+    coverageTarget: {
+      unit: number;
+      integration: number;
+      e2e: number;
+      overall: number;
+    };
+    automationTarget: number;
+    testPattern: 'tdd' | 'bdd' | 'traditional';
+    ciIntegration: boolean;
+  };
+  testCases: TestCase[];
+  coverage: TestCoverage[];
+  boundaryScenarios: BoundaryScenario[];
+  testData: TestDataRequirement[];
+  tools: {
+    unit: string;
+    integration: string;
+    e2e: string;
+    coverage: string;
+    mock: string;
+  };
+}
+
+// AI 提供商类型
+export type AIProvider = 'kimi' | 'openai' | 'anthropic' | 'deepseek' | 'custom';
+
+export interface AIConfig {
+  provider: AIProvider;
+  apiKey: string;
+  baseURL?: string;
+  model: string;
 }

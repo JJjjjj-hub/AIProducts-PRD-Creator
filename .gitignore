@@ -1,22 +1,27 @@
 # Dependencies
-node_modules
+node_modules/
 .pnp
 .pnp.js
-
-# Build outputs
-dist
-dist-ssr
-build
-*.local
 
 # Environment variables
 .env
 .env.local
 .env.*.local
 
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
 # IDE
-.idea
-.vscode
+.idea/
+.vscode/
 *.swp
 *.swo
 *~
@@ -25,21 +30,11 @@ build
 .DS_Store
 Thumbs.db
 
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
 # Testing
-coverage
-.nyc_output
+coverage/
+.nyc_output/
 
-# Cache
-.cache
-.temp
-.tmp
-
-# Puppeteer
-.cache/puppeteer
+# Temporary files
+*.log
+*.tmp
+.cache/

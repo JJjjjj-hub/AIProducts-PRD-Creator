@@ -1,13 +1,15 @@
-import React, { useState } from 'react'
-import { Layout, Steps, message } from 'antd'
-import { FileTextOutlined, SettingOutlined, TeamOutlined, ToolOutlined, EyeOutlined, DownloadOutlined } from '@ant-design/icons'
+import React, { useState, useEffect } from 'react'
+import { Layout, Steps, message, Button, Tooltip } from 'antd'
+import { FileTextOutlined, SettingOutlined, TeamOutlined, ToolOutlined, ExperimentOutlined, EyeOutlined, DownloadOutlined, ApiOutlined } from '@ant-design/icons'
 import InputStep from './components/InputStep'
 import ConfigStep from './components/ConfigStep'
 import AgentDesignStep from './components/AgentDesignStep'
 import ToolChainSpec from './components/ToolChainSpec'
+import VerificationTest from './components/VerificationTest'
 import PreviewStep from './components/PreviewStep'
 import ExportStep from './components/ExportStep'
-import type { PRDDocument, Platform, TechStackConfig, AgentPatternType, ToolChainSpec as ToolChainSpecType } from './types'
+import ApiConfigModal, { AIConfig } from './components/ApiConfigModal'
+import type { PRDDocument, Platform, TechStackConfig, AgentPatternType, ToolChainSpec as ToolChainSpecType, VerificationTestSpec } from './types'
 import './App.css'
 
 const { Content, Header } = Layout
@@ -28,6 +30,10 @@ const steps = [
   {
     title: '工具链规范',
     icon: <ToolOutlined />,
+  },
+  {
+    title: '验证测试',
+    icon: <ExperimentOutlined />,
   },
   {
     title: '预览 PRD',
@@ -78,6 +84,17 @@ function App() {
     handoffRules: any[]
   } | null>(null)
   const [toolChainSpec, setToolChainSpec] = useState<ToolChainSpecType | null>(null)
+  const [verificationTestSpec, setVerificationTestSpec] = useState<VerificationTestSpec | null>(null)
+  const [apiConfigModalVisible, setApiConfigModalVisible] = useState(false)
+  const [aiConfig, setAiConfig] = useState<AIConfig | null>(null)
+
+  // 加载保存的 AI 配置
+  useEffect(() => {
+    const saved = localStorage.getItem('ai-config')
+    if (saved) {
+      setAiConfig(JSON.parse(saved))
+    }
+  }, [])
 
   const handleNext = () => {
     if (currentStep === 0 && !requirement.trim()) {
@@ -92,6 +109,13 @@ function App() {
   }
 
   const handleGenerate = async () => {
+    // 检查是否有 AI 配置
+    if (!aiConfig) {
+      message.warning('请先配置 AI 服务')
+      setApiConfigModalVisible(true)
+      return
+    }
+
     setIsGenerating(true)
     try {
       const response = await fetch('/api/generate-prd', {
@@ -105,6 +129,8 @@ function App() {
             ...agentWorkflow,
             toolChainSpec,
           } : undefined,
+          verificationTests: verificationTestSpec,
+          aiConfig, // 传递 AI 配置
         }),
       })
 
@@ -115,13 +141,17 @@ function App() {
 
       const result = await response.json()
       setPrdDocument(result.data)
-      setCurrentStep(3)
+      setCurrentStep(5)
       message.success('PRD 生成成功！')
     } catch (error) {
       message.error(error instanceof Error ? error.message : '生成 PRD 失败')
     } finally {
       setIsGenerating(false)
     }
+  }
+
+  const handleSaveAIConfig = (config: AIConfig) => {
+    setAiConfig(config)
   }
 
   const renderStepContent = () => {
@@ -166,13 +196,24 @@ function App() {
         )
       case 4:
         return (
+          <VerificationTest
+            prdDocument={prdDocument}
+            initialSpec={verificationTestSpec}
+            onSpecChange={setVerificationTestSpec}
+            onPrev={handlePrev}
+            onNext={handleGenerate}
+            isGenerating={isGenerating}
+          />
+        )
+      case 5:
+        return (
           <PreviewStep
             prdDocument={prdDocument}
             onPrev={handlePrev}
             onNext={handleNext}
           />
         )
-      case 5:
+      case 6:
         return (
           <ExportStep
             prdDocument={prdDocument}
@@ -191,7 +232,18 @@ function App() {
           <FileTextOutlined style={{ fontSize: 28, marginRight: 12 }} />
           <span className="logo-text">AI PRD 生成器</span>
         </div>
-        <div className="header-subtitle">智能产品需求文档生成工具</div>
+        <div className="header-right">
+          <Tooltip title={aiConfig ? `已配置: ${aiConfig.provider}` : '未配置 AI 服务'}>
+            <Button
+              type={aiConfig ? 'default' : 'primary'}
+              icon={<ApiOutlined />}
+              onClick={() => setApiConfigModalVisible(true)}
+              className="api-config-btn"
+            >
+              {aiConfig ? `${aiConfig.provider.toUpperCase()}` : '配置 AI'}
+            </Button>
+          </Tooltip>
+        </div>
       </Header>
       <Content className="app-content">
         <div className="steps-container">
@@ -201,6 +253,13 @@ function App() {
           {renderStepContent()}
         </div>
       </Content>
+
+      <ApiConfigModal
+        visible={apiConfigModalVisible}
+        onClose={() => setApiConfigModalVisible(false)}
+        onSave={handleSaveAIConfig}
+        initialConfig={aiConfig || undefined}
+      />
     </Layout>
   )
 }
