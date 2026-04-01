@@ -1,0 +1,229 @@
+import { PRDDocument, DatabaseTable, PageInterface, RiskItem } from '../types/prd';
+
+export function prdToMarkdown(prd: PRDDocument): string {
+  const sections: string[] = [];
+
+  // 标题和元信息
+  sections.push(`# ${prd.title}`);
+  sections.push('');
+  sections.push(`**版本**: ${prd.version}  `);
+  sections.push(`**创建日期**: ${prd.createdAt}  `);
+  sections.push(`**文档类型**: 产品需求文档 (PRD)`);
+  sections.push('');
+  sections.push('---');
+  sections.push('');
+
+  // 1. 产品概述
+  sections.push('## 1. 产品概述');
+  sections.push('');
+  sections.push('### 1.1 背景');
+  sections.push(prd.overview.background);
+  sections.push('');
+  sections.push('### 1.2 目标用户');
+  sections.push(prd.overview.targetUsers);
+  sections.push('');
+  sections.push('### 1.3 核心价值');
+  sections.push(prd.overview.coreValue);
+  sections.push('');
+  sections.push('### 1.4 成功指标');
+  sections.push('');
+  prd.overview.successMetrics.forEach(metric => {
+    sections.push(`- ${metric}`);
+  });
+  sections.push('');
+
+  // 2. 核心功能模块
+  sections.push('## 2. 核心功能模块');
+  sections.push('');
+  prd.coreModules.forEach((module, index) => {
+    sections.push(`### 2.${index + 1} ${module.name}`);
+    sections.push('');
+    sections.push(module.description);
+    sections.push('');
+    sections.push('**子功能列表**：');
+    sections.push('');
+    module.subFeatures.forEach(feature => {
+      sections.push(`- ${feature}`);
+    });
+    sections.push('');
+  });
+
+  // 3. 页面接口清单
+  sections.push('## 3. 页面接口清单');
+  sections.push('');
+  prd.pages.forEach((page, index) => {
+    sections.push(renderPageInterface(page, index));
+  });
+
+  // 4. 数据库设计
+  sections.push('## 4. 数据库设计');
+  sections.push('');
+  prd.database.forEach((table, index) => {
+    sections.push(renderDatabaseTable(table, index));
+  });
+
+  // 5. 技术选型推荐
+  sections.push('## 5. 技术选型推荐');
+  sections.push('');
+  sections.push('### 5.1 技术栈');
+  sections.push('');
+  sections.push(`**前端**: ${prd.techStack.frontend}`);
+  sections.push('');
+  sections.push(`**后端**: ${prd.techStack.backend}`);
+  sections.push('');
+  sections.push(`**数据库**: ${prd.techStack.database}`);
+  sections.push('');
+  if (prd.techStack.other && prd.techStack.other.length > 0) {
+    sections.push(`**其他**: ${prd.techStack.other.join(', ')}`);
+    sections.push('');
+  }
+  sections.push('### 5.2 选型理由');
+  sections.push('');
+  sections.push(prd.techStackReason);
+  sections.push('');
+
+  // 6. 开发优先级
+  sections.push('## 6. 开发优先级');
+  sections.push('');
+  prd.priorities.forEach((item, index) => {
+    sections.push(`### 6.${index + 1} ${item.phase}`);
+    sections.push('');
+    sections.push(`**预计工期**: ${item.duration}`);
+    sections.push('');
+    sections.push('**功能列表**：');
+    sections.push('');
+    item.features.forEach(feature => {
+      sections.push(`- ${feature}`);
+    });
+    sections.push('');
+  });
+
+  // 7. 风险点
+  sections.push('## 7. 风险点与应对方案');
+  sections.push('');
+  sections.push('| 风险等级 | 风险描述 | 解决方案 |');
+  sections.push('| :------: | :------- | :------- |');
+  prd.risks.forEach(risk => {
+    const levelBadge = risk.level === 'high' ? '🔴 高' : risk.level === 'medium' ? '🟡 中' : '🟢 低';
+    sections.push(`| ${levelBadge} | ${risk.description} | ${risk.solution} |`);
+  });
+  sections.push('');
+
+  // 8. 验收标准
+  sections.push('## 8. 验收标准');
+  sections.push('');
+  sections.push('### 8.1 功能验收');
+  sections.push('');
+  prd.acceptanceCriteria.functional.forEach(criteria => {
+    sections.push(`- [ ] ${criteria}`);
+  });
+  sections.push('');
+  sections.push('### 8.2 非功能验收');
+  sections.push('');
+  prd.acceptanceCriteria.nonFunctional.forEach(criteria => {
+    sections.push(`- [ ] ${criteria}`);
+  });
+  sections.push('');
+  sections.push('### 8.3 测试场景');
+  sections.push('');
+  prd.acceptanceCriteria.testScenarios.forEach(scenario => {
+    sections.push(`- ${scenario}`);
+  });
+  sections.push('');
+
+  // 附录
+  sections.push('---');
+  sections.push('');
+  sections.push('*本文档由 AI PRD 生成器自动生成*');
+
+  return sections.join('\n');
+}
+
+function renderPageInterface(page: PageInterface, index: number): string {
+  const lines: string[] = [];
+
+  lines.push(`### 3.${index + 1} ${page.name}`);
+  lines.push('');
+  lines.push(`**路由**: \`${page.route}\``);
+  lines.push('');
+  lines.push(`**描述**: ${page.description}`);
+  lines.push('');
+
+  if (page.components.length > 0) {
+    lines.push('**页面组件**：');
+    lines.push('');
+    page.components.forEach(comp => {
+      lines.push(`- ${comp}`);
+    });
+    lines.push('');
+  }
+
+  if (page.apis.length > 0) {
+    lines.push('**关联接口**：');
+    lines.push('');
+    page.apis.forEach(api => {
+      const methodBadge = getMethodBadge(api.method);
+      lines.push(`#### ${methodBadge} ${api.path}`);
+      lines.push('');
+      lines.push(`**描述**: ${api.description}`);
+      lines.push('');
+      if (api.request && Object.keys(api.request).length > 0) {
+        lines.push('**请求参数**：');
+        lines.push('```json');
+        lines.push(JSON.stringify(api.request, null, 2));
+        lines.push('```');
+        lines.push('');
+      }
+      if (api.response && Object.keys(api.response).length > 0) {
+        lines.push('**响应示例**：');
+        lines.push('```json');
+        lines.push(JSON.stringify(api.response, null, 2));
+        lines.push('```');
+        lines.push('');
+      }
+    });
+  }
+
+  return lines.join('\n');
+}
+
+function getMethodBadge(method: string): string {
+  const badges: Record<string, string> = {
+    'GET': '🔵 `GET`',
+    'POST': '🟢 `POST`',
+    'PUT': '🟡 `PUT`',
+    'DELETE': '🔴 `DELETE`',
+    'PATCH': '🟣 `PATCH`'
+  };
+  return badges[method] || method;
+}
+
+function renderDatabaseTable(table: DatabaseTable, index: number): string {
+  const lines: string[] = [];
+
+  lines.push(`### 4.${index + 1} ${table.name}`);
+  lines.push('');
+  lines.push(`**描述**: ${table.description}`);
+  lines.push('');
+  lines.push('| 字段名 | 类型 | 必填 | 描述 | 默认值 |');
+  lines.push('| :----- | :--- | :--: | :--- | :----- |');
+
+  table.fields.forEach(field => {
+    const required = field.required ? '是' : '否';
+    const defaultVal = field.default || '-';
+    lines.push(`| ${field.name} | ${field.type} | ${required} | ${field.description} | ${defaultVal} |`);
+  });
+
+  lines.push('');
+
+  if (table.indexes && table.indexes.length > 0) {
+    lines.push('**索引**：');
+    lines.push('');
+    table.indexes.forEach(idx => {
+      lines.push(`- ${idx}`);
+    });
+    lines.push('');
+  }
+
+  return lines.join('\n');
+}

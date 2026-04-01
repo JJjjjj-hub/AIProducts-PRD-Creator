@@ -1,0 +1,178 @@
+.app-layout {
+  min-height: 100vh;
+  background: transparent;
+}
+
+.app-header {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  color: #1890ff;
+}
+
+.logo-text {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1890ff;
+}
+
+.header-subtitle {
+  font-size: 14px;
+  color: #666;
+}
+
+.app-content {
+  padding: 24px 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.steps-container {
+  background: white;
+  padding: 24px 48px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.step-content {
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  min-height: 500px;
+}
+
+/* InputStep 样式 */
+.input-step {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.input-card {
+  background: #fafafa;
+}
+
+.requirement-input {
+  font-size: 16px;
+  resize: none;
+}
+
+.examples-section {
+  margin-top: 16px;
+  padding: 16px;
+  background: white;
+  border-radius: 8px;
+}
+
+/* ConfigStep 样式 */
+.config-step {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.config-card {
+  transition: all 0.3s ease;
+}
+
+.config-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.tech-stack-details {
+  background: #f5f5f5;
+  padding: 16px;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+.tech-item {
+  margin-bottom: 12px;
+  display: flex;
+  align-items: flex-start;
+}
+
+/* PreviewStep 样式 */
+.preview-step {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.tab-content {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.tab-content-wrapper {
+  min-height: 400px;
+}
+
+/* ExportStep 样式 */
+.export-step {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.format-card {
+  transition: all 0.3s ease;
+}
+
+.format-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.format-card.selected {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* 通用按钮布局 */
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+@media (max-width: 768px) {
+  .app-content {
+    padding: 16px;
+  }
+
+  .steps-container {
+    padding: 16px;
+  }
+
+  .step-content {
+    padding: 20px;
+  }
+
+  .app-header {
+    padding: 0 16px;
+  }
+
+  .logo-text {
+    font-size: 18px;
+  }
+
+  .header-subtitle {
+    display: none;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
